@@ -108,6 +108,33 @@
       text-align: center;
       margin-top: 24px;
     }
+
+    /* 動態示意圖樣式 */
+    .diagram-box {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+    .diagram-box svg { width: 100%; height: auto; display: block; }
+    .flow-hot { stroke-dasharray: 10 8; animation: dash 1s linear infinite; }
+    .flow-cold { stroke-dasharray: 10 8; animation: dash 1.2s linear infinite; }
+    .flow-slow { stroke-dasharray: 6 10; animation: dash 2.8s linear infinite; }
+    @keyframes dash { to { stroke-dashoffset: -36; } }
+    .spin { transform-origin: 390px 58px; animation: spin 1.6s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .blink-hp { animation: blink 0.8s ease-in-out infinite alternate; }
+    .blink-lp { animation: blink 1.1s ease-in-out infinite alternate; }
+    @keyframes blink { from { opacity: 0.35; } to { opacity: 1; } }
+    .heat { animation: rise 1.8s ease-out infinite; }
+    .heat.d2 { animation-delay: 0.6s; }
+    .heat.d3 { animation-delay: 1.2s; }
+    @keyframes rise {
+      0% { transform: translateY(8px); opacity: 0; }
+      40% { opacity: 0.9; }
+      100% { transform: translateY(-14px); opacity: 0; }
+    }
   </style>
 </head>
 <body>
@@ -124,6 +151,48 @@
 
     <!-- 高壓面板 -->
     <div id="panel-hp" class="panel active">
+      <div class="card">
+        <h2><span class="badge badge-hp">動態示意</span> 高壓跳脫 / 冷卻水散熱循環</h2>
+        <div class="diagram-box">
+          <svg viewBox="0 0 500 200" xmlns="http://www.w3.org/2000/svg">
+            <!-- 散熱熱氣 -->
+            <path class="heat" d="M365 36 Q370 26 365 18" stroke="#f97316" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <path class="heat d2" d="M390 36 Q395 26 390 18" stroke="#fb923c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <path class="heat d3" d="M415 36 Q420 26 415 18" stroke="#f97316" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+
+            <!-- 冷卻水塔 -->
+            <rect x="330" y="42" width="120" height="120" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+            <text x="390" y="150" fill="#cbd5e1" font-size="13" text-anchor="middle">冷卻水塔</text>
+            <!-- 風扇 -->
+            <circle cx="390" cy="58" r="14" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+            <g class="spin">
+              <line x1="390" y1="46" x2="390" y2="70" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+              <line x1="378" y1="58" x2="402" y2="58" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+            </g>
+            <!-- 水位 -->
+            <rect x="338" y="102" width="104" height="30" rx="4" fill="#0284c7" opacity="0.45"/>
+
+            <!-- 冰水主機冷凝器 -->
+            <rect x="50" y="70" width="145" height="92" rx="10" fill="#1e293b" stroke="#ef4444" stroke-width="2.5"/>
+            <text x="122" y="112" fill="#f8fafc" font-size="14" font-weight="bold" text-anchor="middle">冷凝器</text>
+            <text x="122" y="132" fill="#fca5a5" font-size="12" text-anchor="middle">散熱不良 → 壓力升高</text>
+            <!-- 高壓閃爍警報 -->
+            <g class="blink-hp">
+              <circle cx="122" cy="54" r="14" fill="#ef4444"/>
+              <text x="122" y="59" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">HP</text>
+            </g>
+
+            <!-- 出水管 (熱水去水塔) -->
+            <path class="flow-hot" d="M195 92 L330 92" stroke="#f97316" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <text x="262" y="82" fill="#fdba74" font-size="11" text-anchor="middle">冷卻水出水 (熱)</text>
+
+            <!-- 回水管 (降溫回主機) -->
+            <path class="flow-cold" d="M330 132 L195 132" stroke="#38bdf8" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <text x="262" y="150" fill="#7dd3fc" font-size="11" text-anchor="middle">冷卻水回水 (涼)</text>
+          </svg>
+        </div>
+      </div>
+
       <div class="card">
         <h2><span class="badge badge-hp">散熱不良</span> 常見高壓原因</h2>
         <ul>
@@ -147,6 +216,35 @@
 
     <!-- 低壓面板 -->
     <div id="panel-lp" class="panel">
+      <div class="card">
+        <h2><span class="badge badge-lp">動態示意</span> 低壓跳脫 / 冰水流量與冷媒異常</h2>
+        <div class="diagram-box">
+          <svg viewBox="0 0 500 200" xmlns="http://www.w3.org/2000/svg">
+            <!-- 蒸發器 -->
+            <rect x="50" y="70" width="150" height="92" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+            <text x="125" y="112" fill="#f8fafc" font-size="14" font-weight="bold" text-anchor="middle">蒸發器</text>
+            <text x="125" y="132" fill="#7dd3fc" font-size="12" text-anchor="middle">缺冷媒 / 冰水量不足</text>
+            <!-- 低壓閃爍警報 -->
+            <g class="blink-lp">
+              <circle cx="125" cy="54" r="14" fill="#0284c7"/>
+              <text x="125" y="59" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">LP</text>
+            </g>
+
+            <!-- 負載端/冰水泵 -->
+            <rect x="330" y="70" width="120" height="92" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+            <text x="390" y="112" fill="#cbd5e1" font-size="13" text-anchor="middle">空調負載</text>
+            <text x="390" y="132" fill="#94a3b8" font-size="11" text-anchor="middle">冰水泵 / 濾網</text>
+
+            <!-- 緩慢/受阻血流 -->
+            <path class="flow-slow" d="M200 94 L330 94" stroke="#38bdf8" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <text x="265" y="82" fill="#7dd3fc" font-size="11" text-anchor="middle">冰水流量偏低</text>
+
+            <path class="flow-slow" d="M330 134 L200 134" stroke="#60a5fa" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <text x="265" y="154" fill="#93c5fd" font-size="11" text-anchor="middle">檢查 Y 濾網 / 閥門</text>
+          </svg>
+        </div>
+      </div>
+
       <div class="card">
         <h2><span class="badge badge-lp">蒸發異常</span> 常見低壓原因</h2>
         <ul>
